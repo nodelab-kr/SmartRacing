@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Smart Racing — EV F1 Circuit Arcade Racing Game</title>
+    <meta name="description" content="실제 F1 서킷 3종(영암·몬차·스즈카)을 달리는 무료 3D 전기차 아케이드 레이싱 게임" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Smart Racing — EV F1 Circuit Arcade Racing Game" />
+    <meta property="og:description" content="실제 F1 서킷 3종(영암·몬차·스즈카) · 7종 컬러 전기차 · 설치 없이 브라우저 즉시 플레이" />
+    <meta property="og:url" content="https://nodelab-kr.github.io/SmartRacing/" />
+    <meta property="og:image" content="https://nodelab-kr.github.io/SmartRacing/og-image.png" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Smart Racing — EV F1 Circuit Arcade Racing Game" />
+    <meta name="twitter:description" content="실제 F1 서킷 3종(영암·몬차·스즈카) · 7종 컬러 전기차 · 무료 웹 3D 레이싱" />
+    <meta name="twitter:image" content="https://nodelab-kr.github.io/SmartRacing/og-image.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-B-bJP_ow.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dv3_Hh0V.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="race-canvas" aria-label="Smart Racing 3D 게임 화면"></canvas>
+      <canvas id="hud-canvas" aria-hidden="true"></canvas>
+
+      <!-- Garage / Title Overlay -->
+      <section id="menu-overlay" class="overlay menu-overlay" aria-label="차량 및 코스 선택">
+        <div class="garage-shell">
+          <div class="garage-showcase">
+            <header class="brand-header">
+              <h1 class="brand-title">Smart Racing</h1>
+              <p class="brand-sub">EV F1 Circuit Arcade Racing Game</p>
+            </header>
+
+            <div id="car-stage" class="car-stage">
+              <canvas
+                id="garage-preview-canvas"
+                class="garage-preview-canvas"
+                aria-label="전기차 일러스트 미리보기 (좌우 드래그 또는 시점 버튼으로 전환)"
+              ></canvas>
+              <div id="preview-view-tabs" class="preview-view-tabs" role="tablist" aria-label="차량 시점 선택">
+                <button class="preview-view-tab" type="button" data-view="front" role="tab" aria-selected="false">전면</button>
+                <button class="preview-view-tab active" type="button" data-view="front34" role="tab" aria-selected="true">전측면</button>
+                <button class="preview-view-tab" type="button" data-view="side" role="tab" aria-selected="false">측면</button>
+                <button class="preview-view-tab" type="button" data-view="rear34" role="tab" aria-selected="false">후측면</button>
+                <button class="preview-view-tab" type="button" data-view="rear" role="tab" aria-selected="false">후면</button>
+                <button class="preview-view-tab" type="button" data-view="top" role="tab" aria-selected="false">탑뷰</button>
+              </div>
+              <div id="preview-hint" class="preview-hint" aria-hidden="true">좌우 드래그 · 휠 확대/축소</div>
+            </div>
+
+            <div class="controls-strip" aria-label="조작 안내">
+              <div class="control-item"><kbd>W A S D</kbd> / <kbd>방향키</kbd><span>주행</span></div>
+              <div class="control-item"><kbd>Shift</kbd><span>회생제동 드리프트</span></div>
+              <div class="control-item"><kbd>Space</kbd><span>EV 부스트</span></div>
+              <div class="control-item"><kbd>C</kbd><span>시점 전환</span> · <kbd>R</kbd><span>재시작</span></div>
+            </div>
+          </div>
+
+          <div class="garage-config">
+            <div class="config-block">
+              <h2 class="config-title">외장 컬러 선택</h2>
+              <div id="color-grid" class="color-grid" role="radiogroup" aria-label="전기차 외장 색상"></div>
+            </div>
+
+            <div class="config-block">
+              <h2 class="config-title">F1 서킷 선택</h2>
+              <div id="track-list" class="track-list" role="radiogroup" aria-label="F1 레이싱 서킷"></div>
+            </div>
+
+            <div class="config-block race-setup-block">
+              <div class="config-header-row">
+                <h2 class="config-title">난이도 선택</h2>
+                <div class="lap-stepper" aria-label="랩 수 설정">
+                  <span class="lap-stepper-label">랩 수</span>
+                  <button id="btn-lap-dec" class="lap-step-btn" type="button" aria-label="랩 수 줄이기">−</button>
+                  <span id="lap-count-value" class="lap-count-value">1랩</span>
+                  <button id="btn-lap-inc" class="lap-step-btn" type="button" aria-label="랩 수 늘리기">+</button>
+                </div>
+              </div>
+              <div id="difficulty-grid" class="difficulty-grid" role="radiogroup" aria-label="레이스 난이도"></div>
+            </div>
+
+            <div class="start-actions">
+              <button id="btn-start" class="btn-primary" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>레이스 시작</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Countdown Overlay -->
+      <div id="countdown-overlay" class="countdown-overlay hidden" aria-live="assertive">
+        <span id="countdown-value" class="countdown-value">3</span>
+      </div>
+
+      <!-- In-Race Panoramic Cluster HUD -->
+      <div id="race-hud" class="race-hud hidden">
+        <div class="hud-top">
+          <div class="hud-telemetry">
+            <div class="telemetry-cell">
+              <span class="telemetry-label">순위</span>
+              <span class="telemetry-val"><strong id="hud-rank">1</strong><small id="hud-total-cars">/7</small></span>
+            </div>
+            <div class="telemetry-divider" aria-hidden="true"></div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">랩</span>
+              <span class="telemetry-val"><strong id="hud-lap">1</strong><small id="hud-total-laps">/1</small></span>
+            </div>
+            <div class="telemetry-divider" aria-hidden="true"></div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">기록</span>
+              <span id="hud-time" class="telemetry-val mono">00:00.00</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-camera-hud" class="icon-btn camera-btn" type="button" title="카메라 시점 전환 (C)" aria-label="카메라 시점 전환">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z"></path>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+              <span id="hud-camera-label">세미 후방뷰</span>
+            </button>
+            <button id="btn-mute" class="icon-btn" type="button" title="사운드 켜기/끄기" aria-label="사운드 켜기/끄기">
+              <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <button id="btn-restart-hud" class="icon-btn" type="button" title="재시작 (R)" aria-label="재시작">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+            <button id="btn-menu-hud" class="icon-btn text-btn" type="button">차고</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div class="cluster-panel">
+            <div class="speed-readout">
+              <span id="hud-speed" class="speed-num">0</span>
+              <span class="speed-unit">km/h</span>
+            </div>
+            <div class="boost-meter">
+              <div class="boost-head">
+                <span class="boost-label">i-Pedal 회생 / EV BOOST</span>
+                <span id="hud-boost-pct" class="boost-pct">45%</span>
+              </div>
+              <div class="boost-track">
+                <div id="hud-boost-fill" class="boost-fill" style="width: 45%"></div>
+              </div>
+              <div id="hud-boost-hint" class="boost-hint">Space 키로 부스트 가속</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="touch-controls" class="touch-controls" aria-label="터치 조작 버튼">
+          <div class="touch-group">
+            <button class="touch-btn" data-control="left" type="button" aria-label="좌회전">◀</button>
+            <button class="touch-btn" data-control="right" type="button" aria-label="우회전">▶</button>
+          </div>
+          <div class="touch-group">
+            <button class="touch-btn accent" data-control="boost" type="button">BOOST</button>
+            <button class="touch-btn" data-control="drift" type="button">DRIFT</button>
+            <button class="touch-btn primary" data-control="throttle" type="button">GO</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Race Finish Results Overlay -->
+      <section id="finish-overlay" class="overlay finish-overlay hidden" aria-label="레이스 결과">
+        <div class="finish-card">
+          <div class="finish-head">
+            <h2 id="finish-rank-title" class="finish-title">1위 완주</h2>
+            <p id="finish-track-sub" class="finish-sub">코리아인터내셔널서킷 · 초급 · 1랩 완료</p>
+          </div>
+
+          <div class="finish-stats">
+            <div class="stat-box">
+              <span class="stat-label">총 주행 시간</span>
+              <strong id="finish-total-time" class="stat-value">00:00.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">베스트 랩</span>
+              <strong id="finish-best-lap" class="stat-value">--:--.--</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">코스 최고 기록</span>
+              <strong id="finish-record" class="stat-value">--:--.--</strong>
+            </div>
+          </div>
+
+          <ol id="standings-list" class="standings-list"></ol>
+
+          <div class="finish-actions">
+            <button id="btn-race-again" class="btn-primary" type="button">다시 달리기</button>
+            <button id="btn-back-garage" class="btn-secondary" type="button">차고로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>
