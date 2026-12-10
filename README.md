@@ -1,5 +1,9 @@
 # Smart Racing — EV F1 Circuit Arcade Racing Game
 
+[![Smart Racing](./public/og-image.png)](https://nodelab-kr.github.io/SmartRacing/)
+
+**[▶ 브라우저에서 바로 플레이하기](https://nodelab-kr.github.io/SmartRacing/)**
+
 전기차 SUV 일러스트와 Three.js 3D 엔진을 결합해 실제 **F1 레이싱 서킷 3종**을 달리는 웹 아케이드 레이싱 게임입니다.
 
 ## 주요 특징
