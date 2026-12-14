@@ -35,17 +35,17 @@ const CHASE_ANGLE_KEYS: ChaseAngleKey[] = [
 
 // Default pixel dimensions for each angle so Three.js CanvasTextures initialize at exact aspect ratios
 const CHASE_DEFAULT_DIMS: Record<ChaseAngleKey, [number, number]> = {
-  rear: [374, 340],
-  rear34: [591, 334],
-  side_r: [652, 276],
-  front34_l: [600, 316],
-  front: [411, 340],
-  front34: [600, 316],
-  side: [652, 276],
-  rear34_l: [591, 334]
+  rear: [394, 340],
+  rear34: [551, 340],
+  side_r: [652, 273],
+  front34_l: [652, 313],
+  front: [426, 340],
+  front34: [652, 313],
+  side: [652, 273],
+  rear34_l: [551, 340]
 };
 
-const SPRITE_ASSET_VERSION = 'wheel2';
+const SPRITE_ASSET_VERSION = 'ev3v5';
 
 export interface ChaseSpriteEntry {
   tex: THREE.CanvasTexture;

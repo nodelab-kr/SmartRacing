@@ -18,10 +18,10 @@ const tempCamDir = new THREE.Vector3();
 const CHASE_FRAME_HEIGHTS: Record<ChaseAngleKey, number> = {
   rear: 2.15,
   front: 2.15,
-  rear34: 1.94,
-  rear34_l: 1.94,
-  front34: 1.92,
-  front34_l: 1.92,
+  rear34: 2.04,
+  rear34_l: 2.04,
+  front34: 1.88,
+  front34_l: 1.88,
   side: 1.78,
   side_r: 1.78
 };
@@ -33,12 +33,12 @@ const CHASE_BRAKE_POSITIONS: Partial<Record<ChaseAngleKey, [[number, number], [n
     [0.31, 0.52]
   ],
   rear34: [
-    [-0.43, 0.56],
-    [-0.04, 0.52]
+    [-0.46, 0.62],
+    [-0.04, 0.61]
   ],
   rear34_l: [
-    [0.43, 0.56],
-    [0.04, 0.52]
+    [0.46, 0.62],
+    [0.04, 0.61]
   ]
 };
 
